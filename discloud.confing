@@ -1,1 +1,5 @@
-
+NAME=RodnikBot
+TYPE=bot
+MAIN=index.js
+RAM=100
+VERSION=latest
