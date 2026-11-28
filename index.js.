@@ -1,1 +1,47 @@
+const express = require('express');
+const mineflayer = require('mineflayer');
 
+// Мини-сервер, чтобы облачный хостинг не усыплял бота
+const app = express();
+app.get('/', (req, res) => res.send('Бот для RodnikSMP1 активен!'));
+app.listen(process.env.PORT || 3000);
+
+// Настройки подключения к вашему серверу
+const botArgs = {
+  host: 'RodnikSMP1.aternos.me',
+  port: 35787,
+  username: 'Steve_Player',
+  version: '1.21.11'
+};
+
+function createBot() {
+  const bot = mineflayer.createBot(botArgs);
+
+  bot.once('spawn', () => {
+    console.log('Бот успешно зашел на RodnikSMP1!');
+
+    // Имитация активности каждые 15 секунд (поворот головы, прыжок и шаг)
+    setInterval(() => {
+      const yaw = Math.random() * Math.PI * 2;
+      const pitch = (Math.random() - 0.5) * Math.PI;
+      bot.look(yaw, pitch);
+
+      bot.setControlState('jump', true);
+      bot.setControlState('forward', true);
+      setTimeout(() => {
+        bot.setControlState('jump', false);
+        bot.setControlState('forward', false);
+      }, 600);
+    }, 15000);
+  });
+
+  // Авто-переподключение при вылете или рестарте
+  bot.on('end', () => {
+    console.log('Отключен от сервера. Повторный вход через 10 секунд...');
+    setTimeout(createBot, 10000);
+  });
+
+  bot.on('error', (err) => console.log('Ошибка:', err.message));
+}
+
+createBot();
